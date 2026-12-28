@@ -1,0 +1,15 @@
+{
+  "name": "working-model",
+  "description": "Claude plugins and skills from Working Model",
+  "owner": {
+    "name": "Working Model",
+    "url": "https://workingmodel.ai"
+  },
+  "plugins": [
+    {
+      "name": "scheduler-prototype",
+      "source": "./plugins/scheduler-prototype",
+      "description": "Placeholder for a meeting scheduling assistant"
+    }
+  ]
+}
