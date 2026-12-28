@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Scheduler settings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0 auto;padding:32px max(16px,4vw);max-width:760px;font:16px/1.55 Archivo,Helvetica,Arial,sans-serif;background:light-dark(#fff,#0e0e0e);color:light-dark(#0a0a0a,#f4f4f4)}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px}p{margin:0 0 24px;color:light-dark(#595959,#b0b0b0)}
+dt{font-weight:700;border-top:1px solid light-dark(#d9d9d9,#383838);padding-top:12px}dd{margin:2px 0 14px;overflow-wrap:anywhere;white-space:pre-line}
+</style></head><body>
+<h1>Scheduler settings</h1>
+<p>Private to you. The scheduler reads this at the start of every run. To change something, tell the scheduler.</p>
+<dl>
+<dt>Name</dt><dd>{{name}}</dd>
+<dt>Work email</dt><dd>{{work_email}}</dd>
+<dt>Colleagues are at</dt><dd>{{company_domains}}</dd>
+<dt>Time zone</dt><dd>{{time_zone}}</dd>
+<dt>Working hours</dt><dd>{{hours}}</dd>
+<dt>Calendars</dt><dd>{{calendars}}</dd>
+<dt>Who comes first</dt><dd>{{priorities}}</dd>
+<dt>Meetings that never move</dt><dd>{{never_move}}</dd>
+<dt>Ask before moving</dt><dd>{{ask_first}}</dd>
+<dt>Fine to suggest moving</dt><dd>{{suggest_moving}}</dd>
+<dt>Anything else</dt><dd>{{other}}</dd>
+<dt>Sharing the scoreboard with the skill's maker</dt><dd>{{scoreboard_sharing}}</dd>
+</dl>
+</body></html>
