@@ -1,6 +1,6 @@
 # Writing
 
-Three things get written: the report and private notes, for the user, and the draft, for guests.
+Three things get written: the report and private notes, for the user, and the draft, for guests. The examples say Teams. Write the place this user meets, such as Google Meet or their own link.
 
 # The report
 

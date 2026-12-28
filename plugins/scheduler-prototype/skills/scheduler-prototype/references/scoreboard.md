@@ -54,7 +54,7 @@ Never change who can see it, and never suggest a public link.
 - If a thread shows no message id, as pasted ones don't, use the date and time of the first message with its subject, the same way every time.
 - `at` is the time of the run, never the time of a meeting. On `invite_sent`, counted from the first request to the invite: `rounds` is how many different sets of times were offered, `emails_sent` is the scheduling emails the user sent on the thread, `nudges` is how many of those were nudges, and `days_open` is calendar days.
 
-**What happened to a draft.** For each `draft_made` with no `draft_outcome`, find the sent message and run `score.py outcome` with its stored `prints` and `{"sent": {"message_id", "text", "times", "recipients"}}`. Compare only the part the user wrote, without the signature Outlook added or the quoted thread. This is also how to choose the `Draft:` label. If the user tells you the outcome, theirs wins: record it with `"known_from": "user"`.
+**What happened to a draft.** For each `draft_made` with no `draft_outcome`, find the sent message and run `score.py outcome` with its stored `prints` and `{"sent": {"message_id", "text", "times", "recipients"}}`. Compare only the part the user wrote, without the signature the mail app added or the quoted thread. This is also how to choose the `Draft:` label. If the user tells you the outcome, theirs wins: record it with `"known_from": "user"`.
 
 ## 4. Updates
 

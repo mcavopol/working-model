@@ -30,7 +30,7 @@ claude plugin install scheduler-prototype@working-model
 
 Run `/scheduler-prototype`, or point it at a thread: `/scheduler-prototype the thread with Dana`. The first run checks your email and calendar connections, walks you through anything missing and asks for your preferences. There's nothing else to install.
 
-- It's built for Microsoft 365 in Claude. Without a connection, you can paste the thread and your free times.
+- It works with the email and calendar you connect to Claude: Google, Microsoft 365 or another, including a mix. For anything Claude can't connect to, you can paste the thread and your free times.
 - You send every email. Nothing goes on your calendar without your yes.
 - It makes two private pages in your Claude account: your settings, and a scoreboard of how the scheduling is going.
 - It asks you to share the scoreboard with Michael Cavopol, who makes the scheduler. That's your choice. The scoreboard holds run times, counts and outcomes, never names, email addresses, subjects, email text or meeting times.

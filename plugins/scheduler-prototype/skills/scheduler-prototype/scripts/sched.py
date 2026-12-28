@@ -406,13 +406,34 @@ EVENT_ALIASES = {"subject": "title", "summary": "title", "name": "title", "is_al
                  "response_status": "response", "my_response": "response", "type": "event_type", "from": "start",
                  "to": "end", "time_zone": "zone", "last_day": "last_day"}
 EVENT_KEYS = {"title", "start", "end", "all_day", "last_day", "show_as", "kind", "response", "cancelled", "location",
-              "in_person", "travel_before", "travel_after", "zone", "thread", "event_type", "recurrence"}
+              "in_person", "travel_before", "travel_after", "zone", "thread", "event_type", "recurrence", "transparency",
+              "availability", "attendees"}
 KINDS = {"meeting", "tentative", "hold", "travel", "away", "ignore"}
+
+
+def from_google(e):
+    """Google says free or busy, and the user's own reply, in different fields from Outlook. Put both in ours."""
+    free = norm(e.get("transparency") or e.get("availability") or "").replace("availability_", "")
+    if free in ("transparent", "free"):
+        if norm(e.get("show_as") or "") not in ("cancelled", "canceled"):
+            e["show_as"] = "free"   # wins over "confirmed", which only says the event exists
+    elif norm(e.get("show_as") or "") == "confirmed":
+        e["show_as"] = "busy"
+    if e.get("response") is None and isinstance(e.get("attendees"), list):
+        mine = [a for a in e["attendees"] if isinstance(a, dict) and a.get("self") is True]
+        if mine:
+            e["response"] = mine[0].get("responseStatus") or mine[0].get("response_status")
+    kind = norm(e.get("event_type") or "")
+    if kind == "out_of_office" and norm(e.get("show_as") or "") not in ("cancelled", "canceled"):
+        e["show_as"] = "oof"
+    elif kind in ("working_location", "birthday") and not e.get("kind"):
+        e["kind"] = "ignore"
+    return e
 
 
 class Event:
     def __init__(self, raw, z, where, notes):
-        e = clean(raw, EVENT_KEYS, where, [], EVENT_ALIASES, strict=False)
+        e = from_google(clean(raw, EVENT_KEYS, where, [], EVENT_ALIASES, strict=False))
         self.title = str(e.get("title") or "(no title)")
         where = f"{where} '{self.title}'"
         self.thread = e.get("thread")
@@ -430,6 +451,7 @@ class Event:
 
         start_s = e["start"].get("dateTime", e["start"].get("date", "")) if isinstance(e["start"], dict) else str(e["start"])
         end_s = e.get("end")
+        after_last = isinstance(end_s, dict) and bool(end_s.get("date")) and not end_s.get("dateTime")  # Google's way
         end_s = end_s.get("dateTime", end_s.get("date", "")) if isinstance(end_s, dict) else str(end_s or "")
         date_only = len(start_s.strip()) == 10
         self.all_day = as_bool(e["all_day"], where) if e.get("all_day") is not None else date_only
@@ -440,8 +462,8 @@ class Event:
                 last = parse_date(e["last_day"], where)
             elif end_s:
                 last = parse_date(end_s, where)
-                if len(end_s.strip()) > 10 and last > first:
-                    last -= DAY  # a midnight end means the day before; a bare date is taken as the last day
+                if (after_last or len(end_s.strip()) > 10) and last > first:
+                    last -= DAY  # the end is the day after; a bare date is taken as the last day
             else:
                 last = first
             if last < first:

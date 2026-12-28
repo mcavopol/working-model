@@ -21,11 +21,11 @@ Only text under `send` may go to guests. Everything under `private`, clashes inc
 - `host_zone` (needed), `now` (defaults to this machine's clock), `length_minutes` (30), `this_thread`, `label` (who the hold is for).
 - `people`: the host side. Each has `name`, `calendars`, and optionally `required` (true), `zone`, `hours`, `free`, `cannot`, `away`.
 - `calendars`: `{"name", "loaded": true, "covers": ["2027-01-04", "2027-01-19"], "events": [...]}`. List every calendar. If one failed, give `"loaded": false`; it will never read as free. `covers` is the first and last date you actually loaded. Load from today through at least 14 days ahead.
-- `events`: `title`, `start`, `end`, `show_as` (busy, tentative, oof, free), and `all_day`, `response`, `location` where known. Copy all of them, free ones too. List each occurrence of a repeating event. Outlook's own field names, times and zone names work.
+- `events`: `title`, `start`, `end`, `show_as` (busy, tentative, oof, free), and `all_day`, `response`, `location` where known. Copy all of them, free ones too. List each occurrence of a repeating event. Outlook's and Google's own field names, times and zone names work. For Google, include `attendees`, `transparency` or `availability`, and `eventType`, which say whether the event really blocks.
   - `in_person`: say true or false if the location doesn't make it clear. `travel_before` and `travel_after`: minutes, if known. Otherwise 30 is assumed.
   - `kind` settles an unclear event: `meeting`, `tentative`, `hold`, `travel`, `away`, or `ignore` (doesn't block).
   - `thread` on a hold says which thread it's for. With the same `this_thread`, a thread's own holds don't block it.
-  - All-day: give `last_day`. Outlook and Google both report an all-day event's end as the day after it finishes, so subtract a day. A bare `end` date is read as the last day.
+  - All-day: give `last_day`. Outlook and Google both report an all-day event's end as the day after it finishes, so subtract a day, unless you pass Google's `end` object (`{"date": ...}`) untouched. A bare `end` date is read as the last day.
   - An all-day trip, conference or anything marked "attending" takes the day even if it's shown as free: say `"kind": "travel"` or `"away"`. Birthdays and reminders are `ignore`.
 - `free`, `cannot`: windows someone typed or wrote, such as `{"date": "2027-01-06", "after": "1 PM", "before": "4 PM"}` or `{"start", "end"}`, in that person's zone. `free` replaces their usual hours and stands in for a calendar that didn't load.
 - `away`: `[{"from": "2027-01-12", "to": "2027-01-14", "zone": "America/New_York"}]` uses local hours there. An all-day trip on the calendar still blocks the day, so mark that event `ignore` if they can take meetings.
