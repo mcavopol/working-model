@@ -6,7 +6,7 @@ Do it after the drafts for the named and tracked threads are saved, so it never 
 
 ## Look
 
-Search the last 30 days of received **and** sent mail. Run several searches, because people rarely say "schedule":
+Search the last 14 days of received **and** sent mail. Run several searches, because people rarely say "schedule":
 
 - Asking: "find a time", "are you free", "availability", "available", "meet", "call", "catch up", "connect", "coffee", "demo", "grab time", "next week"
 - Moving: "reschedule", "push", "move our", "something came up", "running late", "can't make it"
@@ -41,7 +41,7 @@ Put it straight after the saved drafts, and count it in the headline. Up to eigh
 >
 > **Say "jump in on A to C" and I'll write the drafts now.** Say "skip D" and I won't bring it up again.
 
-Use letters, so they don't mix with the numbered threads. Recommend clearly, and make the easy answer the one you recommend. Until the user says yes, save no draft, add no label, and offer nobody a time. If there's nothing, say "I checked your last 30 days of mail and found nobody else waiting."
+Use letters, so they don't mix with the numbered threads. Recommend clearly, and make the easy answer the one you recommend. Until the user says yes, save no draft, add no label, and offer nobody a time. If there's nothing, say "I checked your last 14 days of mail and found nobody else waiting."
 
 ## The answer
 

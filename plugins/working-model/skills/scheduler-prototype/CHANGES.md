@@ -2,6 +2,9 @@
 
 Newest first. One or two lines each, in words the person using the scheduler would understand.
 
+## 0.4.1
+The check for people waiting on a meeting now covers your last 14 days of mail, down from 30. "Audit my inbox" still covers 90.
+
 ## 0.4.0
 Saves email drafts straight away and asks only when it can't write a sensible one. Every run also drafts the next step for your other open scheduling threads, then checks your mail for people waiting on a meeting and offers to jump in. Holds and invites still wait for your yes.
 

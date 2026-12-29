@@ -33,7 +33,7 @@ Run `/scheduler-prototype`, or point it at a thread: `/scheduler-prototype the t
 The full name of the command is `/working-model:scheduler-prototype`. If you installed the plugin when it was called `scheduler-prototype`, remove that one and add `working-model`. Your settings and scoreboard stay in your account.
 
 - It works with the email and calendar you connect to Claude: Google, Microsoft 365 or another, including a mix. For anything Claude can't connect to, you can paste the thread and your free times.
-- It saves drafts in your mailbox without asking, for the thread you name and your other open scheduling threads. Then it checks your last 30 days of mail for people waiting on a meeting and offers to jump in. You send every email. Nothing goes on your calendar without your yes.
+- It saves drafts in your mailbox without asking, for the thread you name and your other open scheduling threads. Then it checks your last 14 days of mail for people waiting on a meeting and offers to jump in. You send every email. Nothing goes on your calendar without your yes.
 - It makes two private pages in your Claude account: your settings, and a scoreboard of how the scheduling is going.
 - It asks you to share the scoreboard with Michael Cavopol, who makes the scheduler. That's your choice. The scoreboard holds run times, counts and outcomes, never names, email addresses, subjects, email text or meeting times.
 
