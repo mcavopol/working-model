@@ -7,9 +7,12 @@
   },
   "plugins": [
     {
-      "name": "scheduler-prototype",
-      "source": "./plugins/scheduler-prototype",
+      "name": "working-model",
+      "source": "./plugins/working-model",
       "description": "Schedules meetings from your email threads: finds times, drafts replies, holds, nudges and books, with your yes"
     }
-  ]
+  ],
+  "renames": {
+    "scheduler-prototype": "working-model"
+  }
 }

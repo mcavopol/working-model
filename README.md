@@ -9,7 +9,7 @@ In the Claude app:
 1. Open [Plugins](https://claude.ai/customize/plugins).
 2. Select **Add**, then **Add marketplace**.
 3. Enter `mcavopol/working-model`.
-4. Choose a plugin and add it.
+4. Add the **working-model** plugin.
 
 To get the latest version later, open the marketplace and select **Check for updates**.
 
@@ -17,18 +17,20 @@ In Claude Code:
 
 ```bash
 claude plugin marketplace add mcavopol/working-model
-claude plugin install scheduler-prototype@working-model
+claude plugin install working-model@working-model
 ```
 
 ## Plugins
 
 | Plugin | Command | Status |
 |---|---|---|
-| `scheduler-prototype` | `/scheduler-prototype` | Prototype. Schedules meetings from your email threads. |
+| `working-model` | `/scheduler-prototype` | Prototype. Schedules meetings from your email threads. |
 
 ### scheduler-prototype
 
 Run `/scheduler-prototype`, or point it at a thread: `/scheduler-prototype the thread with Dana`. The first run checks your email and calendar connections, walks you through anything missing and asks for your preferences. There's nothing else to install.
+
+The full name of the command is `/working-model:scheduler-prototype`. If you installed the plugin when it was called `scheduler-prototype`, remove that one and add `working-model`. Your settings and scoreboard stay in your account.
 
 - It works with the email and calendar you connect to Claude: Google, Microsoft 365 or another, including a mix. For anything Claude can't connect to, you can paste the thread and your free times.
 - You send every email. Nothing goes on your calendar without your yes.

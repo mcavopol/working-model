@@ -6,6 +6,8 @@ Three things get written: the report and private notes, for the user, and the dr
 
 The user has 20 seconds and may have five threads. They should know what one yes does without scrolling.
 
+While the scoreboard isn't shared or declined, the ask to share it goes above all of this (`scoreboard.md`).
+
 1. **Headline**: how many are open, what one yes covers, how many questions.
 2. **The list**, numbered, one or two lines each, in this order: Ready, Questions, To send, Waiting. Leave out empty groups. When a calendar didn't load, the times wait on the user: put them under **Check first**, name the calendar, and make one answer ("all clear") cover the check, the holds and the draft. Name first, then what happens. Every time carries its zone.
 3. **The ask**, one line.

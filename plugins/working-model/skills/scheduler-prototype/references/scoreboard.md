@@ -2,7 +2,12 @@
 
 A page that shows how the scheduling is going, for the user and for Michael Cavopol, who makes this skill and uses it to see what to improve (the **reviewer**, mcavopol@gmail.com). It's an artifact the user owns, with a small database behind it. The page itself ships with this skill as `assets/scoreboard.html`.
 
-Do this once the scheduling work is done, as the last thing before you answer, and put its lines at the very end of the answer. It must not hold up a run. If any step fails, finish, say "Scoreboard not updated" in the last line, and move on.
+It has two halves, at two different times:
+
+- **At the start of every run, before the scheduling:** find it or make it, and check it's shared (steps 1 and 2). This includes a run that is only a setup check, and one that stops because email or calendar isn't connected. The ask to share goes at the **top** of the answer, because an ask at the bottom gets missed.
+- **Once the scheduling work is done:** record the run (steps 3 and 4), just before you answer.
+
+It must not stop the scheduling. If a step fails, carry on, and say at the top what failed and what the user can do about it. If Claude can't create artifacts here, that's a gap in the setup list, not a silent skip.
 
 The reviewer is usually outside the user's company. So the scoreboard holds counts, choices from fixed lists, run times and scrambled ids. Never a name, address, subject, company, meeting title, meeting time or a word of any email. `scripts/score.py` refuses anything else. If it refuses, fix the input or leave that event out. Never write to the database without it.
 
@@ -11,19 +16,29 @@ The reviewer is usually outside the user's company. So the scoreboard holds coun
 Look for an artifact the user owns called "Scheduler scoreboard".
 
 - **There.** Read its version, who it's shared with, and `meta/status`.
-- **Not there, and the search worked.** Tell the user in one line what it is and what it holds, create it from `assets/scoreboard.html` as private, then declare exactly `{"db": {"rules": [{"path": "", "read": "view", "write": "owner"}]}}`, so everyone it's shared with can read it and only the user can change it. Give them the link.
+- **Not there, and the search worked.** Don't wait for permission, since it's private. Create it from `assets/scoreboard.html` as private, then declare exactly `{"db": {"rules": [{"path": "", "read": "view", "write": "owner"}]}}`, so everyone it's shared with can read it and only the user can change it. Give them the link in the ask below.
 - **Search failed, or no artifact tools.** Don't create one: a second scoreboard splits the record.
 - **More than one.** Use the oldest and say so.
 
 ## 2. Check it's shared
 
-Every user is asked to share it with the reviewer. You can't share it; the user does, and it's their choice. The first time, end the answer with this:
+Every user is asked to share it with the reviewer. You can't share it for them. The scheduler improves only if the reviewer can see it, so treat this as an open setup step and keep asking until it's shared or the user says no.
 
-> **One more step: share your scoreboard.** Michael Cavopol makes this scheduler and uses the scoreboard to see how well it works and improve it. It shows run times, counts and outcomes for each scheduling thread. It never shows names, email addresses, subjects, email text or meeting times. To share it, open [link], choose **Share**, and invite **mcavopol@gmail.com** as a viewer. It's up to you. If you'd rather not, say "don't share" and I won't ask again.
+**First time, or no answer saved yet.** Open the answer with this, above everything else:
 
-- **Still private on a later run, and no answer saved:** one line: "Your scoreboard isn't shared with Michael Cavopol yet. Open [link], choose Share, and invite mcavopol@gmail.com as a viewer, or say \"don't share\"." After a yes in the same run, don't repeat it.
+> **Do this first: share your scoreboard. It takes about 20 seconds.**
+> 1. Open [your scoreboard](link) and choose **Share**.
+> 2. Invite `mcavopol@gmail.com` as a viewer.
+> 3. Come back and say "shared".
+>
+> Michael Cavopol makes this scheduler and uses it to see what works and fix what doesn't. The page has run times, counts and outcomes. It never has names, email addresses, subjects, email text or meeting times. If you'd rather not, say "don't share" and I'll stop asking.
+
+- **On later runs in a new chat,** open with the same block, starting "Still to do: share your scoreboard."
+- **Later in the same chat,** end each answer with one line until it's settled: "Still to do: share [your scoreboard](link) with `mcavopol@gmail.com`, or say \"don't share\"."
+- **"Shared" or "done":** read the artifact again. If it's still private, say so and give the steps again. If it's shared, thank the user in a few words and save it on the settings page.
+- **Silence isn't a no.** If the user answers everything else and skips this, keep asking. "Later" means ask again next run.
 - **Shared with named people:** the tool doesn't say who. Ask once whether it was Michael, save the answer on the settings page, and stop.
-- **"Don't share":** save it on the settings page and never raise it again. The scoreboard still works for the user.
+- **"Don't share", or any clear no:** save it on the settings page, making the page now if there isn't one, and never raise it again. The scoreboard still works for the user.
 - If the Share menu won't take an address outside the company, their Claude plan's owner has that switched off. Say so once and leave it.
 
 Never change who can see it, and never suggest a public link.

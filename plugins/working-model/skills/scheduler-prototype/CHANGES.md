@@ -2,6 +2,9 @@
 
 Newest first. One or two lines each, in words the person using the scheduler would understand.
 
+## 0.3.0
+Makes your scoreboard at the start of the first run, and asks you to share it at the top of the answer until you do or say no.
+
 ## 0.2.0
 Works with Google, Microsoft or any other email and calendar, including a mix of them and more than one account.
 
