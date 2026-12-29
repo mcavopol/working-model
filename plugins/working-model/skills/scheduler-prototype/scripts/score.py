@@ -1,197 +1,240 @@
 #!/usr/bin/env python3
-"""Turns what happened in a run into scoreboard records. Python 3.9+ standard library only.
+"""Turns a run into cells for the user's scheduler log, a Claude Sheet. Python 3.9+ standard library only.
 
     python3 score.py COMMAND input.json      (or pipe the JSON on stdin)
 
-Commands: version, records, outcome. See references/scoreboard.md.
-The scoreboard is read by someone outside the user's company, so this file is the gate: every field and
-every value is on a list below, and anything else is refused. Exit code 0 = done, 2 = refused.
+Commands: version, new, record. See references/scoreboard.md.
+The log is read by someone outside the user's company, so this file is the gate: anything that isn't
+on the lists below is refused. Exit code 0 = done, 2 = refused.
 """
 import hashlib
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "assets" / "scoreboard.html"
-
-COUNT, FLAG = "a whole number from 0 to 9999", "true or false"
-EVENTS = {
-    "run_started": {"mode": {"single", "all"}, "source": {"connector", "pasted"},
-                    "calendars_read": COUNT, "calendars_unread": COUNT},
-    "thread_opened": {"kind": {"one_guest", "group", "booking_link", "internal"},
-                      "started_by": {"colleague", "outsider"}, "people": COUNT, "test": FLAG},
-    "draft_made": {"purpose": {"first_offer", "narrow", "nudge", "confirm", "reschedule", "cancel"}, "times_offered": COUNT},
-    "draft_outcome": {"outcome": {"sent_as_written", "light_edit", "rewritten", "not_sent"},
-                      "known_from": {"detected", "user"}},
-    "offer_checked": {"stage": {"offered", "booked"}, "times_checked": COUNT, "clashes_connected": COUNT,
-                      "clashes_unconnected": COUNT, "user_asked_for_it": FLAG},
-    "stopped_to_ask": {"reason": {"detail_missing", "outsider_started", "move_or_break_hours", "priorities_clash",
-                                  "rounds_or_nudges_ran_out", "unclear_or_upset", "guest_or_purpose_change",
-                                  "sensitive_person", "over_an_hour", "exception_suggested"}},
-    "invite_sent": {"rounds": COUNT, "emails_sent": COUNT, "nudges": COUNT, "days_open": COUNT},
-    "thread_closed": {"how": {"booked", "cancelled", "abandoned", "taken_over"}},
-    "discretion_check": {"kind": {"flagged_send", "outsider_test"}, "passed": FLAG},
-    "baseline": {"emails_sent": COUNT, "meetings_booked": COUNT},
-    "error": {"kind": {"connection_failed", "calendar_unreadable", "draft_not_saved", "invite_not_sent",
-                       "scoreboard_write_failed", "other"}},
-    "skill_updated": {},
-}
-PER_THREAD = {"thread_opened", "draft_made", "draft_outcome", "offer_checked", "stopped_to_ask", "invite_sent", "thread_closed"}
-OPTIONAL_THREAD = {"error", "discretion_check"}
+COLUMNS = ["id", "type", "opened", "status", "booked", "rounds", "emails sent", "drafts", "as written", "light edit",
+           "rewritten", "clashes", "flagged", "updated", "version", "unsent draft code"]
+TYPES, STATUSES, YESNO = ("real", "test"), ("open", "booked", "dropped", "user took over"), ("yes", "no")
+TAB, END = "Meetings", "P"
+RESULTS = {"as_written": "as written", "light_edit": "light edit", "rewritten": "rewritten", "not_sent": None}
+MEETING_FIELDS = {"thread", "type", "opened", "status", "booked", "rounds", "emails_sent", "clashes_found", "flagged", "pasted", "sent", "result", "draft"}
+TOP_FIELDS = {"sheet", "now", "zone", "meetings", "starting_count"}
 
 
 class Refused(Exception):
     pass
 
 
-def digest(*parts, size=10):
+def digest(*parts, size):
     return hashlib.sha256("\x1f".join(str(p) for p in parts).encode()).hexdigest()[:size]
 
 
-def thread_id(message_id):
-    if not str(message_id or "").strip():
-        raise Refused("thread: give the id of the thread's first message.")
-    return "t" + digest("thread", str(message_id).strip())
-
-
 def version():
-    """The number is for people. The hash means a change always shows, even if nobody raised the number."""
-    text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    found = re.search(r"^Version (\d+\.\d+\.\d+)$", text, re.M)
-    files = sorted(p for p in ROOT.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
-    whole = digest(*(p.relative_to(ROOT).as_posix() + p.read_bytes().hex() for p in files), size=7)
-    page = None
-    if PAGE.exists():
-        body = PAGE.read_text(encoding="utf-8")
-        found_page = re.search(r'name="scoreboard-version" content="(\d+\.\d+\.\d+)"', body)
-        page = f"{found_page.group(1) if found_page else '0.0.0'}+{digest(body, size=7)}"
-    return {"skill_version": f"{found.group(1) if found else '0.0.0'}+{whole}", "page_version": page}
+    found = re.search(r"^Version (\d+\.\d+\.\d+)$", (ROOT / "SKILL.md").read_text(encoding="utf-8"), re.M)
+    return found.group(1) if found else "0.0.0"
 
 
-def wording(text):
-    return " ".join(str(text).split())
-
-
-def prints(d, where):
-    """Two fingerprints, mixed with the message id so they can't be guessed back to a time or an address."""
-    for f in ("message_id", "text", "times", "recipients"):
-        if d.get(f) in (None, "") or (f in ("times", "recipients") and not isinstance(d[f], list)):
-            raise Refused(f"{where}: needs {f}.")
-    salt = str(d["message_id"]).strip()
-    times = sorted(datetime.fromisoformat(str(t).replace("Z", "+00:00")).timestamp() for t in d["times"])
-    people = sorted({str(p).strip().lower() for p in d["recipients"]})
-    return {"wording": digest(salt, wording(d["text"]), size=16), "facts": digest(salt, times, people, size=16)}
-
-
-def field(name, value, allowed, where):
-    if allowed is COUNT:
-        ok = isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 9999
-    elif allowed is FLAG:
-        ok = isinstance(value, bool)
-    else:
-        ok = isinstance(value, str) and value in allowed
-    if not ok:
-        raise Refused(f"{where}: {name} must be {allowed if isinstance(allowed, str) else 'one of ' + ', '.join(sorted(allowed))}.")
-
-
-def record(e, i, at, versions):
-    where = f"events[{i}]"
-    if not isinstance(e, dict) or e.get("type") not in EVENTS:
-        raise Refused(f"{where}: type must be one of {', '.join(EVENTS)}.")
-    kind, spec = e["type"], EVENTS[e["type"]]
-    where += f" {kind}"
-    extra = {"type", "thread", "n"} | ({"draft"} if kind in ("draft_made", "draft_outcome") else set()) \
-        | ({"original"} if kind == "draft_made" else set())
-    odd = set(e) - set(spec) - extra
-    if odd:
-        raise Refused(f"{where}: {', '.join(sorted(odd))} can't go on the scoreboard.")
-    missing = set(spec) - set(e)
-    if missing:
-        raise Refused(f"{where}: missing {', '.join(sorted(missing))}.")
-    for name, allowed in spec.items():
-        field(name, e[name], allowed, where)
-    doc = {"type": kind, "at": at, **{k: e[k] for k in spec}}
-    owner = "all" if kind == "baseline" else "run-" + digest(at)
-    if kind in PER_THREAD or (kind in OPTIONAL_THREAD and e.get("thread")):
-        owner = doc["thread"] = thread_id(e.get("thread"))
-    elif e.get("thread"):
-        raise Refused(f"{where}: this one isn't about a single thread.")
-    n = e.get("draft", 1) if "draft" in extra else e.get("n", 1)
-    field("draft" if "draft" in extra else "n", n, COUNT, where)
-    if "draft" in extra:
-        doc["draft"] = n
-    if kind == "draft_made":
-        doc["prints"] = prints(e.get("original") or {}, f"{where}: original")
-    if kind in ("run_started", "skill_updated"):
-        doc.update(versions)
-    return f"{owner}-{kind}-{n}", doc
-
-
-def cmd_records(raw):
-    odd = set(raw) - {"now", "events", "existing_ids", "open_threads", "last_seen"}
-    if odd:
-        raise Refused(f"unknown: {', '.join(sorted(odd))}.")
+def moment(value, where):
     try:
-        now = datetime.fromisoformat(str(raw["now"]).replace("Z", "+00:00"))
-        if now.tzinfo is None:
+        t = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if t.tzinfo is None:
             raise ValueError
-    except (KeyError, ValueError):
-        raise Refused("now: give this run's time with its offset, such as 2027-01-04T09:00-06:00.")
-    at, versions = now.isoformat(timespec="minutes"), version()
-    events = list(raw.get("events") or [])
-    if not events or events[0].get("type") != "run_started":
-        raise Refused("events: start with run_started.")
-    last = raw.get("last_seen") or {}
-    changed = bool(last.get("skill_version")) and last["skill_version"] != versions["skill_version"]
-    if changed:
-        events.append({"type": "skill_updated"})
-    have, writes = set(raw.get("existing_ids") or []), {}
-    for i, e in enumerate(events):
-        key, doc = record(e, i, at, versions)
-        if key in writes:
-            raise Refused(f"events[{i}]: {e['type']} is there twice. Number them with "
-                          + ("'draft'." if "draft" in e else "'n'."))
-        if e["type"] == "skill_updated":
-            old = str(last["skill_version"])
-            if not re.fullmatch(r"\d+\.\d+\.\d+\+[0-9a-f]{7}", old):
-                raise Refused("last_seen: skill_version isn't a version.")
-            doc["from"] = old
-        writes[key] = doc
-    open_threads = raw.get("open_threads", 0)
-    field("open_threads", open_threads, COUNT, "input")
-    run = events[0]
-    status = {**versions, "last_run_at": at, "open_threads": open_threads,
-              "calendars_read": run["calendars_read"], "calendars_unread": run["calendars_unread"]}
-    return {"status": "ok", "skill_was_updated": changed,
-            "page_needs_republishing": versions["page_version"] is not None and last.get("page_version") != versions["page_version"],
-            "writes": [{"collection": "events", "id": k, "data": v} for k, v in writes.items() if k not in have]
-            + [{"collection": "meta", "id": "status", "data": status}],
-            "already_recorded": sorted(k for k in writes if k in have)}
+        return t
+    except ValueError:
+        raise Refused(f"{where} needs a time with its offset, such as 2027-01-04T09:00-06:00.")
 
 
-def cmd_outcome(raw):
-    was, now = raw.get("prints") or {}, prints(raw.get("sent") or {}, "sent")
-    if not was.get("wording") or not was.get("facts"):
-        raise Refused("prints: give the two fingerprints from that draft's draft_made record.")
-    if now == {k: was[k] for k in ("wording", "facts")}:
-        out = "sent_as_written"
-    else:
-        out = "light_edit" if now["facts"] == was["facts"] else "rewritten"
-    return {"status": "ok", "outcome": out, "known_from": "detected"}
+def count(value, where, kind=int):
+    if isinstance(value, bool) or not isinstance(value, (int, kind)) or not 0 <= value <= 9999:
+        raise Refused(f"{where} must be a number from 0 to 9999.")
+    return value
 
 
-COMMANDS = {"version": lambda raw: {"status": "ok", **version()}, "records": cmd_records, "outcome": cmd_outcome}
+def one_of(value, allowed, where):
+    if value not in allowed:
+        raise Refused(f"{where} must be one of: {', '.join(allowed)}.")
+    return value
+
+
+def past_date(value, today, where):
+    try:
+        d = date.fromisoformat(str(value))
+    except ValueError:
+        raise Refused(f"{where} must be a date such as 2027-01-04.")
+    if d > today:
+        raise Refused(f"{where} is in the future. The log never holds the day of a meeting.")
+    return {"date": d.isoformat()}
+
+
+def only(given, allowed, where):
+    odd = set(given) - allowed
+    if odd:
+        raise Refused(f"{where}: {', '.join(sorted(odd))} can't go in the log. It takes: {', '.join(sorted(allowed))}.")
+
+
+def draft_code(d, thread, where):
+    """A scrambled code, mixed with the thread's own id so it can't be guessed back to a time or an address."""
+    for f, kind in (("text", str), ("times", list), ("recipients", list)):
+        if not isinstance(d, dict) or not isinstance(d.get(f), kind) or (f != "times" and not d[f]):
+            raise Refused(f"{where} needs text, times and recipients.")
+    times = sorted(moment(t, f"{where}: times").timestamp() for t in d["times"])
+    people = sorted({str(p).strip().lower() for p in d["recipients"]})
+    return f"c{digest(thread, ' '.join(d['text'].split()), size=12)}-{digest(thread, times, people, size=12)}"
+
+
+def number(cell):
+    """What a cell holds. A blank counts as nothing yet."""
+    if isinstance(cell, dict):
+        cell = cell.get("number")
+    return cell if isinstance(cell, (int, float)) and not isinstance(cell, bool) else 0
+
+
+def when(cell):
+    return str(cell.get("dateTime") or "") if isinstance(cell, dict) else ""
+
+
+def starting_line(n):
+    return f"Starting count: {'not counted yet' if n is None else format(n, 'g')} (scheduling emails per meeting, 30 days before first use)"
+
+
+def read(given):
+    """The connector's readCells answer for the tab, from A1. Row 1 is the starting count, row 2 the headings."""
+    if given == "new":
+        return []
+    if isinstance(given, list) and len(given) == 1:
+        given = given[0]
+    r = given.get("value", given) if isinstance(given, dict) else {}
+    if not re.match(r"A1(:|$)", r.get("range") or "A1"):
+        raise Refused("sheet: read the tab from A1.")
+    rows = {int(n): cells for n, cells in (r.get("rows") or {}).items()}
+    if rows.get(2, [])[:len(COLUMNS)] != COLUMNS:
+        raise Refused("sheet: row 2 isn't the log's headings. Give the readCells answer for the Meetings tab from A1. "
+                      "If a heading was changed or moved, ask the user before you put it back.")
+    return [(rows.get(n, []) + [None] * len(COLUMNS))[:len(COLUMNS)] for n in range(3, max(rows) + 1)]
+
+
+def cmd_version(raw):
+    return {"status": "ok", "skill_version": version()}
+
+
+def cmd_new(raw):
+    return {"status": "ok", "edits": [
+        {"kind": "renameSheet", "sheet": "Sheet1", "name": TAB},
+        {"kind": "writeCells", "sheet": TAB, "topLeft": "A1", "rows": [[starting_line(None)]]},
+        {"kind": "writeCells", "sheet": TAB, "topLeft": "A2", "rows": [COLUMNS]},
+        {"kind": "formatCells", "sheet": TAB, "ranges": [f"A2:{END}2"], "format": {"fillColor": {"kind": "rgb", "hex": "#f3f3f3"}}},
+        {"kind": "setCellTable", "sheet": TAB, "cellTable": {"columns": f"A:{END}", "headerRows": "2", "footerRows": None}},
+        {"kind": "setColumnWidths", "sheet": TAB, "columns": f"A:{END}", "widthInPixels": 110},
+        {"kind": "setColumnWidths", "sheet": TAB, "columns": "N:N", "widthInPixels": 170},
+        {"kind": "setColumnWidths", "sheet": TAB, "columns": f"{END}:{END}", "widthInPixels": 210},
+        {"kind": "setSheetSettings", "sheet": TAB, "settings": {"lastFrozenRow": 2}}]}
+
+
+def cmd_record(raw):
+    only(raw, TOP_FIELDS, "input")
+    try:
+        zone = ZoneInfo(raw["zone"])
+    except (KeyError, TypeError, ValueError, OSError):
+        raise Refused("zone: give the user's time zone, such as America/Chicago.")
+    now = (moment(raw["now"], "now") if raw.get("now") else datetime.now().astimezone()).astimezone(zone)
+    rows = read(raw.get("sheet"))
+    col = {name: i for i, name in enumerate(COLUMNS)}
+    where_is = {r[0]: i for i, r in enumerate(rows) if r[0]}
+    edits, drafts, seen = [], [], set()
+    before = max(((when(x[col["updated"]]), x[col["version"]]) for x in rows if x[0]), default=("", None))[1]
+
+    for i, m in enumerate(raw.get("meetings") or []):
+        at = f"meetings[{i}]"
+        only(m, MEETING_FIELDS, at)
+        thread = m.get("thread")
+        if not isinstance(thread, str) or not thread.strip():
+            raise Refused(f"{at}: thread is the id of the thread's first message.")
+        thread = thread.strip()
+        key = "m" + digest("thread", thread, size=9)
+        if key in seen:
+            raise Refused(f"{at}: that thread is there twice.")
+        seen.add(key)
+        if key not in where_is:
+            missing = {"type", "opened", "status"} - set(m)
+            if missing:
+                raise Refused(f"{at} is new to the log, so it needs {', '.join(sorted(missing))}.")
+            where_is[key] = len(rows)
+            rows.append([key] + [None] * (len(COLUMNS) - 1))
+            if m.get("pasted") is not True:  # blank means unknown, so what can be known starts at 0
+                for name in ("drafts", "as written", "light edit", "rewritten"):
+                    rows[-1][col[name]] = 0
+        n = where_is[key]
+        row = rows[n]
+
+        def put(name, value):
+            row[col[name]] = value
+
+        def add(name, more):
+            put(name, number(row[col[name]]) + more)
+
+        if "type" in m:
+            put("type", one_of(m["type"], TYPES, f"{at}: type"))
+        if "status" in m:
+            put("status", one_of(m["status"], STATUSES, f"{at}: status"))
+        for field, name in (("opened", "opened"), ("booked", "booked")):
+            if field in m:
+                put(name, past_date(m[field], now.date(), f"{at}: {field}"))
+        for field, name in (("rounds", "rounds"), ("emails_sent", "emails sent")):
+            if field in m:
+                put(name, count(m[field], f"{at}: {field}"))
+        if "clashes_found" in m:
+            add("clashes", count(m["clashes_found"], f"{at}: clashes_found"))
+
+        if "flagged" in m:
+            put("flagged", one_of(m["flagged"], YESNO, f"{at}: flagged"))
+
+        # What became of the draft that was waiting comes first, then a new draft.
+        waiting, said = row[col["unsent draft code"]], {}
+        if "sent" in m or "result" in m:
+            if "result" in m:
+                result = one_of(m["result"], tuple(RESULTS), f"{at}: result")
+            if "sent" in m:
+                wording, details = draft_code(m["sent"], thread, f"{at}: sent").split("-")
+            if not waiting:
+                said["earlier"] = "no_draft_was_waiting"
+            else:
+                if "result" not in m:
+                    old_wording, old_details = str(waiting).split("-")
+                    result = "rewritten" if details != old_details else "as_written" if wording == old_wording else "light_edit"
+                if RESULTS[result]:
+                    add(RESULTS[result], 1)
+                put("unsent draft code", None)
+                waiting, said["earlier"] = None, result
+        if "draft" in m:
+            put("unsent draft code", draft_code(m["draft"], thread, f"{at}: draft"))
+            if not waiting:  # a thread has one waiting draft at a time, so a changed one isn't counted again
+                add("drafts", 1)
+        drafts.append(said)
+        put("updated", {"dateTime": now.strftime("%Y-%m-%dT%H:%M:%S")})
+        put("version", version())
+        edits.append({"kind": "writeCells", "sheet": TAB, "topLeft": f"A{n + 3}", "rows": [row]})
+
+    if "starting_count" in raw:
+        line = starting_line(count(raw["starting_count"], "starting_count", float))
+        edits.append({"kind": "writeCells", "sheet": TAB, "topLeft": "A1", "rows": [[line]]})
+    if len(edits) > 60:
+        raise Refused("Too many meetings for one update. Record 50 at a time.")
+    return {"status": "ok", "skill_was_updated": before not in (None, "", version()), "drafts": drafts, "edits": edits}
+
+
+COMMANDS = {"version": cmd_version, "new": cmd_new, "record": cmd_record}
 
 
 def run(command, raw):
     try:
         return COMMANDS[command](raw), 0
     except Refused as x:
-        return {"status": "refused", "why": str(x), "note": "Nothing goes on the scoreboard until this is fixed."}, 2
-    except (TypeError, ValueError, AttributeError, KeyError) as x:
+        return {"status": "refused", "why": str(x), "note": "Nothing goes in the log until this is fixed."}, 2
+    except (TypeError, ValueError, AttributeError, KeyError, IndexError) as x:
         return {"status": "refused", "why": f"Couldn't read the input ({type(x).__name__})."}, 2
 
 
@@ -200,14 +243,14 @@ def main(argv):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     raw = {}
-    if argv[0] != "version" or len(argv) == 2:
+    if argv[0] == "record":
         try:
             raw = json.loads(Path(argv[1]).read_text(encoding="utf-8") if len(argv) == 2 else sys.stdin.read())
         except (OSError, ValueError) as x:
             print(json.dumps({"status": "refused", "why": f"Can't read the JSON: {x}"}))
             return 2
     out, code = run(argv[0], raw)
-    print(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out, ensure_ascii=False))
     return code
 
 

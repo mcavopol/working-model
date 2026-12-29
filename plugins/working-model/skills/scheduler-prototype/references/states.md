@@ -15,7 +15,7 @@ Nothing is saved between runs, so work it out from evidence each time. Evidence 
 | A held time wasn't sent | The user dropped it. Ready: release it |
 | People were added or removed | The user's edit is the instruction. Use the sent list |
 
-If the user sent a draft since the last run, also score it. (End of this file.)
+If the user sent a draft since the last run, also score it, as the end of this file says.
 
 A hold past its expiry no longer protects anything. Unless this run renews it with a nudge, or its thread is about to be booked at that time, Ready: release it. On a stuck thread, put the release inside the closing question, so the thread appears once. Until it's released, still treat its time as offered to that guest.
 
@@ -94,4 +94,4 @@ When a sent email appears, compare it with the draft as first shown in chat.
 - **light edit**: wording only
 - **rewritten**: any time or person changed, or the user wrote their own instead
 
-If the chat with the original isn't available, compare times and people with the holds, and ask once, for all such drafts together, whether the wording changed. No answer: leave the label off. Label the sent message `Draft: as written`, `Draft: light edit` or `Draft: rewritten`, and say it in the report's last line. The user can correct it by saying so or by changing the label.
+If the chat with the original isn't available, the log still holds a code of it: record what was sent and use the script's answer (`scoreboard.md`, step 3). With no code either, compare times and people with the holds, and ask once, for all such drafts together, whether the wording changed. No answer: leave the label off. Label the sent message `Draft: as written`, `Draft: light edit` or `Draft: rewritten`, and say it in the report's last line. The user can correct it by saying so or by changing the label.

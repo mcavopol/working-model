@@ -1,6 +1,6 @@
 # Scoring the pilot
 
-Run only when asked. The scoreboard (`scoreboard.md`) keeps a running count of the same measures. This is the careful recount. Record what it finds as `offer_checked`, `discretion_check` and `baseline` events, and say if the two disagree. "Test" threads are counted separately from real ones. If there are too few real threads to score the first and third measures, scripted requests can make up the shortfall. Show both numbers.
+Run only when asked. The scheduler log (`scoreboard.md`) keeps a running count of the same measures. This is the careful recount. Record what it finds in the log, `clashes_found` and `flagged` for each thread, and say if the two disagree. `clashes_found` adds to what's there, so give only clashes the log doesn't have yet. "Test" threads are counted separately from real ones. If there are too few real threads to score the first and third measures, scripted requests can make up the shortfall. Show both numbers.
 
 ## "Score the pilot"
 
@@ -22,6 +22,6 @@ How many scheduling emails the user sent for each meeting booked in the last 30 
 1. Fix the two dates. Go through sent mail a few days at a time, because one search may be capped. Name any day you couldn't finish.
 2. Count each message that proposes, asks for, accepts, moves, confirms or chases a meeting time. Leave out automatic accept and decline notices.
 3. Count the meetings with at least one other person booked in those dates, by created date if you can see it. If not, count meetings held in those dates and say so. A series counts once.
-4. Give emails divided by meetings, for all meetings and for those with guests. Report totals only, never subjects or people.
+4. Give emails divided by meetings, for all meetings and for those with guests. Report totals only, never subjects or people. If the count covers the 30 days before the user's first run, record it as `"starting_count": 4.2` beside `sheet` and `zone`. It goes in the line above the table.
 
 It's a minimum: scheduling by text, phone or other mailboxes isn't in it.

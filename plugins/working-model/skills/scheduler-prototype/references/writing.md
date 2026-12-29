@@ -6,7 +6,7 @@ Three things get written: the report and private notes, for the user, and the dr
 
 The user has 20 seconds and may have five threads. They should know what one yes does without scrolling.
 
-While the scoreboard isn't shared or declined, the ask to share it goes above all of this (`scoreboard.md`).
+While the log isn't shared or declined, the ask to share it goes above all of this (`scoreboard.md`).
 
 1. **Headline**: how many drafts are waiting in the mailbox, what one yes covers, and any question that blocks a draft.
 2. **The list**, numbered, one or two lines each, in this order: Blocked, Drafts saved, More threads (from the audit, lettered), Needs your yes, Questions, Waiting. Leave out empty groups. A thread keeps one number wherever it appears. Name first, then what the draft does and what you assumed. If a calendar didn't load, name it beside the draft and ask the user to check the times against it before sending. Every time carries its zone.
