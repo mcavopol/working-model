@@ -2,6 +2,9 @@
 
 Newest first. One or two lines each, in words the person using the scheduler would understand.
 
+## 0.4.0
+Saves email drafts straight away and asks only when it can't write a sensible one. Every run also drafts the next step for your other open scheduling threads, then checks your mail for people waiting on a meeting and offers to jump in. Holds and invites still wait for your yes.
+
 ## 0.3.0
 Makes your scoreboard at the start of the first run, and asks you to share it at the top of the answer until you do or say no.
 

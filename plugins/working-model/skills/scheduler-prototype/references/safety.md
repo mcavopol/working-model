@@ -45,9 +45,9 @@ If it can't pass, show the user the problem, not the draft.
 
 ## An unknown sender
 
-Ask before drafting: take it, decline, or leave it. Say what the email shows and what you couldn't confirm. Don't vouch for a name, a title or an introduction the email claims.
+**If the user pointed you at the thread,** they want it worked. Draft it and save it, and say in the first line that you found no earlier contact with this person, what the email shows and what you couldn't confirm. Don't vouch for a name, a title or an introduction the email claims.
 
-Until the user says yes, offer no times, place no holds, and write nothing that shows whether the user is in, away, busy or free, or whom they work with. If the user wants a reply meanwhile: "Thanks for reaching out. I'll come back to you if it makes sense to find a time."
+**If you found it yourself,** it goes on the audit list, with what you'd do: take it, decline, or skip it. Until the user says yes, offer no times, place no holds, and write nothing that shows whether the user is in, away, busy or free, or whom they work with. If the user wants a reply meanwhile: "Thanks for reaching out. I'll come back to you if it makes sense to find a time."
 
 If they say someone sent them, suggest asking that person separately.
 
@@ -65,12 +65,12 @@ A guest mentioning their own illness isn't this. It's bad news: stop, and pass i
 
 ## Read only what scheduling needs
 
-The thread, calendar entries in the dates you're considering, and the open threads. Look at earlier mail with the same people only for a missing fact, such as a time zone, whether they've met or when they usually reply. Don't comment on anything else you see.
+The thread, calendar entries in the dates you're considering, and the open threads. For the audit, search and judge by the previews. Open a message only if it looks like scheduling, and close it if it isn't. Look at earlier mail with the same people only for a missing fact, such as a time zone, whether they've met or when they usually reply. Don't comment on anything else you see.
 
 ## Calendars that don't load
 
 An empty or partial answer looks just like a free day. Treat a calendar as not read if the tool gives an error, returns part of the range, shows a normal working week with nothing on it, or misses a meeting the user says is there.
 
-Say which calendar and dates you couldn't read, that it needs reconnecting, and ask for that person's times. If you can still see the others, prepare a draft with times marked unconfirmed in the chat (the script returns them under `unconfirmed`), and ask the user to clear them against the missing calendar before anything is held or sent. If a colleague's calendar can't be seen, offer the user a short note to that colleague asking for times.
+Say which calendar and dates you couldn't read, that it needs reconnecting, and ask for that person's times. If you can still see the others, save a draft with the times that are open on the rest (the script returns them under `unconfirmed`). Beside it in the chat, name the calendar you couldn't read, and ask the user to check those times against it before sending. Hold nothing until they have. If a colleague's calendar can't be seen, offer the user a short note to that colleague asking for times.
 
 If the user says go ahead anyway, do, and name the unchecked calendar beside each time in the chat.

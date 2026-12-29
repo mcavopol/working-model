@@ -16,6 +16,7 @@ Use only the rows for what's missing. The rules, script, states and report stay 
 | Send the invite | Title, date, time with zone, length, guests, how to join, purpose, ready to copy |
 | Release holds | List the ones to delete |
 | See replies | Ask for new replies on all open threads in one paste |
+| Run the audit | Skip it, and say so once |
 | Know what was sent | Assume the last draft went as written, unless the pasted thread shows otherwise |
 
 Ask once, for only what's missing:

@@ -1246,7 +1246,7 @@ def cmd_slots(raw):
     if unknown and not (named and len(named) == len(picked)):
         status = "calendar_missing"
         private["next"] = ("These times are unconfirmed: open on every calendar that loaded, not checked against the missing ones. "
-                           "Hold and send nothing until " + ", ".join(p.name for p in unknown)
+                           "Say so beside the draft, and hold nothing until " + ", ".join(p.name for p in unknown)
                            + " clears them, or gives free times to run again as 'free'.")
         private["unconfirmed"] = offers
         offers, lines = [], []

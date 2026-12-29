@@ -11,7 +11,7 @@ Nothing is saved between runs, so work it out from evidence each time. Evidence 
 | Found | Do |
 |---|---|
 | Sent times match the holds | Carry on |
-| A sent time has no hold | Check it. Open: Ready, add the hold. Clash: a Question, since a guest already has it |
+| A sent time has no hold | Check it. Open: Ready, add the hold. Clash: the draft swaps it for a new time, and the chat names what it clashed with, since the guest already has it |
 | A held time wasn't sent | The user dropped it. Ready: release it |
 | People were added or removed | The user's edit is the instruction. Use the sent list |
 
@@ -29,21 +29,23 @@ A hold past its expiry no longer protects anything. Unless this run renews it wi
 | Booked | An event with the guests, at the agreed time, and no newer request or offer to move it | Ready: release leftover holds. Label booked. Until the meeting happens, look for later messages about it |
 | Settled elsewhere | The user says so, or a new event with these guests and this purpose exists | Ready: name the event, release the holds, close. If it could be a different meeting, ask |
 | Needs the user | Bad news, upset, unclear, not about scheduling, or a request to add a guest, change the purpose or send a document | Question. After bad news: no times, no nudges, no draft |
-| Ready to book | A clear yes to one time from every required person | Recheck. Open: Ready, send the invite. Gone: Ready, a new offer, no reason given |
+| Ready to book | A clear yes to one time from every required person | Recheck. Open: Ready, send the invite. Gone: save a new offer, no reason given |
 | Reply to work | A reply that isn't a clear yes | Reading a reply, below |
-| Stuck | Two failed rounds, or the script says `suggest_close` | Question: options, best first |
+| Stuck | Two failed rounds, or the script says `suggest_close` | Two failed rounds: save a draft with the best option, and list the others. Two unanswered nudges: Question, recommend closing |
 | Draft waiting | Holds or an unsent draft, nothing sent since | Draft waiting, below. Nobody owes a reply, so never nudge |
 | Nudge due | Sent is the last word and the script says so | Nudges, below |
-| Waiting | Sent is the last word, nothing due | Say when the nudge falls due |
-| New | No offer has gone out | First draft |
+| Waiting | Sent is the last word, nothing due | Say when the nudge falls due. No draft |
+| New | No offer has gone out | First draft, saved |
 
-If a guest wrote last and nothing fits, it's the user's turn: treat it as a reply to work.
+If a guest wrote last and nothing fits, it's the user's turn: treat it as a reply to work. A thread the user has just taken from the audit works the same way: read its sent times as the offer. Without holds, recheck each one first.
+
+"Ready" in these tables means it goes on the list that needs the user's yes, because it touches a calendar. Emails are drafted and saved without one.
 
 ## Reading a reply
 
 | They say | It means | Do |
 |---|---|---|
-| "Thursday works", one Thursday time offered | A clear yes | Prepare the invite |
+| "Thursday works", one Thursday time offered | A clear yes | Prepare the invite. It's the answer, so no extra reply draft |
 | "Tuesday works", two Tuesday times offered | A yes to the day | Ask which |
 | "Tuesday works", Tuesday never offered | A proposal | Check it, offer one or two times on it |
 | "Any of those work" | Yes to each | Pick the best and prepare the invite |
@@ -64,14 +66,14 @@ A round has failed when times were sent and no time works for every required per
 
 ## Draft waiting
 
-Recheck its times. Still good: don't write a second draft, just say it's still in Drafts and which day it's from. Some gone, too soon, or now needed by another thread: Ready, swap the holds and update that same draft. If you can't tell whether it was sent, ask one question: "Did the reply to Dana go out?"
+First read the draft as it is now. If the guest has written since, it's out of date: work the reply, and update that same draft. If its times are still good, don't write a second draft, just say it's still in Drafts and which day it's from. Some gone, too soon, or now needed by another thread: update that same draft now, and put the hold swap on the yes list. If the user changed the words, leave it alone and say what you'd change. If you can't tell whether it was sent, ask one question: "Did the reply to Dana go out?"
 
 ## Nudges
 
 - The clock starts when the offer was **sent**, or at their last message if they're the one who went quiet mid-conversation.
 - **First look for an explanation**: an out-of-office, another thread, an invite that already arrived.
-- **Tell the user before each one.** They may have heard another way. Due now, or by the end of the next business day: show the nudge now, with the send time you suggest. That's the script's, worked out from when this guest's past replies arrived, so an overdue nudge in their quiet hours waits for their next usual hour. They might not run this again before it's due.
-- **Recheck every time in it.** Replace what's gone, without a reason. A nudge with a new time is a Ready item, with its hold. The first nudge renews the holds on the other times it repeats, so nothing it offers goes unprotected. The nudge clock doesn't restart.
+- **Save it and say when to send it.** Due now, or by the end of the next business day: save the nudge now, with the send time you suggest, and ask if they've heard another way. That's the script's, worked out from when this guest's past replies arrived, so an overdue nudge in their quiet hours waits for their next usual hour. They might not run this again before it's due.
+- **Recheck every time in it.** Replace what's gone, without a reason. The nudge is saved either way. Holding a new time, and renewing the holds on the times it repeats, goes on the yes list. The nudge clock doesn't restart.
 - **The second nudge** falls due just as the holds expire. Renew the holds on the times it repeats, in the same yes, or offer fresh ones. Tell the user it's the last.
 - If a run comes late, send one nudge, never two to catch up.
 - In a group, reply to everyone on the thread and name the people you still need: "Tom, does either work for you?"

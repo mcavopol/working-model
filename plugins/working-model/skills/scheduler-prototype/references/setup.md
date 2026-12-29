@@ -62,7 +62,7 @@ Say what works and what the user must do, in the order they should do it. Only g
     Say "check again" when that's done. Or [paste whatever is missing: the thread, your free times], and I'll work with that now.
 
 - **Something needed is missing:** show this and stop. Don't offer times. If the user pasted a thread and their free times, do that work first (`pasted.md`), then show the list.
-- **All the needed pieces work:** a few lines, with the questions below that can't wait, then go straight on with what the user asked for. Don't make them ask twice.
+- **All the needed pieces work:** a few lines, then straight on to the drafts. The questions below go at the end of the answer, after the drafts are saved. Don't make the user ask twice.
 - **"Check again":** test only what failed. When it works, say so and carry on with the original request.
 - A check on its own, or a request that stopped here, isn't a scheduling run. Don't record it as a run. Still make the scoreboard and ask the user to share it.
 
@@ -76,7 +76,7 @@ Ask in one message and take short answers. Fill in what you can see for yourself
 4. Who comes first when two people want the same time? Give the default order and ask if it's right.
 5. Which meetings never move, and which may I suggest moving?
 
-Only an unknown address or time zone, or no calendar you can read, holds up the first request. If you can see calendars but don't know whether they're all of them, go ahead and ask. For the rest use the defaults and say so. The user may paste all their settings at once. Take what fits the page.
+Only an unknown time zone, or no calendar you can read, holds up the first draft. If you can see calendars but don't know whether they're all of them, save the draft, say which ones you checked, and ask. For the rest use the defaults and say so. The user may paste all their settings at once. Take what fits the page.
 
 ## The settings page
 
