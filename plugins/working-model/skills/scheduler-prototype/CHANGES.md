@@ -2,6 +2,9 @@
 
 Newest first. One or two lines each, in words the person using the scheduler would understand.
 
+## 0.5.2
+Your scheduler log has a second tab, Runs, with one row for every run: when it started and finished, and what kind of run it was. If you run the scheduler on a schedule, add the words "scheduled run" to that task's instructions so the log can tell those runs from the ones you start yourself.
+
 ## 0.5.1
 Your answer now starts with the drafts you haven't sent yet, oldest first. The scheduler log says what each meeting is waiting on, records what became of every draft, and counts the work done for you: calendars checked, messages read, times offered, holds placed and nudges drafted. It has five new columns on the right, and nothing already in it changes. Once you send an offer, the times in it are held on your calendar at the next run without asking. Invites still wait for your yes.
 

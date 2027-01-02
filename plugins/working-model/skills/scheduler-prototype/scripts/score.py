@@ -3,13 +3,14 @@
 
     python3 score.py COMMAND input.json      (or pipe the JSON on stdin)
 
-Commands: version, new, record. See references/scoreboard.md.
+Commands: version, new, record, run. See references/scoreboard.md.
 The log is read by someone outside the user's company, so this file is the gate: anything that isn't
 on the lists below is refused. Exit code 0 = done, 2 = refused.
 """
 import hashlib
 import json
 import re
+import secrets
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -31,6 +32,13 @@ KEEPS = ("still_waiting", "unknown")  # the draft stays the waiting one
 MEETING_FIELDS = {"thread", "type", "opened", "status", "booked", "rounds", "emails_sent", "clashes_found", "flagged", "pasted", "sent",
                   "result", "draft"} | {f for f, _ in WORK + TOTALS}
 TOP_FIELDS = {"sheet", "now", "zone", "meetings", "starting_count"}
+# The second tab: one row for every run, written when it starts and completed when it ends.
+RUN_TAB = "Runs"
+RUN_COLUMNS = ["run", "started", "finished", "kind", "asked", "threads", "drafts saved", "recorded", "version"]
+KINDS = ("scheduled", "one-off", "unknown")
+ASKED = ("every thread", "one thread", "audit", "setup check", "scoring", "follow-up", "other")
+RECORDED = ("yes", "no", "refused")
+RUN_FIELDS = {"runs", "now", "zone", "step", "run", "kind", "asked", "threads", "drafts", "recorded"}
 
 
 class Refused(Exception):
@@ -276,7 +284,64 @@ def cmd_record(raw):
             "open_threads_not_in_this_record": left, "edits": edits, "then_edits": tidy}
 
 
-COMMANDS = {"version": cmd_version, "new": cmd_new, "record": cmd_record}
+def cmd_run(raw):
+    """One row on the Runs tab. step "start" adds it and answers its id. step "finish" completes it."""
+    only(raw, RUN_FIELDS, "input")
+    try:
+        zone = ZoneInfo(raw["zone"])
+    except (KeyError, TypeError, ValueError, OSError):
+        raise Refused("zone: give the user's time zone, such as America/Chicago.")
+    now = (moment(raw["now"], "now") if raw.get("now") else datetime.now().astimezone()).astimezone(zone)
+    stamp = {"dateTime": now.strftime("%Y-%m-%dT%H:%M:%S")}
+    step = one_of(raw.get("step"), ("start", "finish"), "step")
+    given, edits = raw.get("runs"), []
+    if given == "none":  # the log has no Runs tab yet
+        rows = {}
+        edits += [{"kind": "addSheet", "name": RUN_TAB},
+                  {"kind": "writeCells", "sheet": RUN_TAB, "topLeft": "A1", "rows": [RUN_COLUMNS]}]
+    else:
+        if isinstance(given, list) and len(given) == 1:
+            given = given[0]
+        r = given.get("value", given) if isinstance(given, dict) else {}
+        rows = {int(n): list(cells) for n, cells in (r.get("rows") or {}).items()}
+        if [h for h in rows.get(1, []) if h not in (None, "")] != RUN_COLUMNS:
+            raise Refused(f'runs: give the readCells answer for the {RUN_TAB} tab, A1:I5000, or "none" if the log has no such tab.')
+    col = {name: i for i, name in enumerate(RUN_COLUMNS)}
+    last = max(rows, default=1)
+    if step == "start":
+        run, n = "r" + secrets.token_hex(4), max(last, 1) + 1
+        row = [run, stamp] + [None] * (len(RUN_COLUMNS) - 2)
+        for f in ("kind", "asked"):
+            if f not in raw:
+                raise Refused(f"{f}: a run that starts needs it. kind is one of: {', '.join(KINDS)}. asked is one of: {', '.join(ASKED)}.")
+    else:
+        run = raw.get("run")
+        if not isinstance(run, str) or not re.fullmatch(r"r[0-9a-f]{8}", run):
+            raise Refused("run: give the id that step start answered.")
+        found = [n for n, cells in rows.items() if n > 1 and cells and cells[0] == run]
+        n = found[0] if found else max(last, 1) + 1  # the start row never landed: still leave a trace
+        row = ((rows.get(n) or [run]) + [None] * len(RUN_COLUMNS))[:len(RUN_COLUMNS)]
+        row[col["finished"]] = stamp
+        if "recorded" not in raw:
+            raise Refused(f"recorded: say whether the Meetings tab was updated: {', '.join(RECORDED)}.")
+    if "kind" in raw:
+        row[col["kind"]] = one_of(raw["kind"], KINDS, "kind")
+    if "asked" in raw:
+        row[col["asked"]] = one_of(raw["asked"], ASKED, "asked")
+    for f, name in (("threads", "threads"), ("drafts", "drafts saved")):
+        if f in raw:
+            row[col[name]] = count(raw[f], f)
+    if "recorded" in raw:
+        row[col["recorded"]] = one_of(raw["recorded"], RECORDED, "recorded")
+    row[col["version"]] = version()
+    edits.append({"kind": "writeCells", "sheet": RUN_TAB, "topLeft": f"A{n}", "rows": [row]})
+    tidy = [{"kind": "setColumnWidths", "sheet": RUN_TAB, "columns": "A:I", "widthInPixels": 120},
+            {"kind": "setColumnWidths", "sheet": RUN_TAB, "columns": "B:C", "widthInPixels": 170},
+            {"kind": "setSheetSettings", "sheet": RUN_TAB, "settings": {"lastFrozenRow": 1}}] if given == "none" else []
+    return {"status": "ok", "run": run, "edits": edits, "then_edits": tidy}
+
+
+COMMANDS = {"version": cmd_version, "new": cmd_new, "record": cmd_record, "run": cmd_run}
 
 
 def run(command, raw):
@@ -293,7 +358,7 @@ def main(argv):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     raw = {}
-    if argv[0] == "record":
+    if argv[0] in ("record", "run"):
         try:
             raw = json.loads(Path(argv[1]).read_text(encoding="utf-8") if len(argv) == 2 else sys.stdin.read())
         except (OSError, ValueError) as x:

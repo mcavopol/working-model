@@ -65,7 +65,7 @@ Say what works and what the user must do, in the order they should do it. Only g
 - **Something needed is missing:** show this and stop. Don't offer times. If the user pasted a thread and their free times, do that work first (`pasted.md`), then show the list.
 - **All the needed pieces work:** a few lines, then straight on to the drafts. The questions below go at the end of the answer, after the drafts are saved. Don't make the user ask twice.
 - **"Check again":** test only what failed. When it works, say so and carry on with the original request.
-- A check on its own, or a request that stopped here, isn't a scheduling run. Don't record it. Still make the log and ask the user to share it.
+- A check on its own, or a request that stopped here, isn't a scheduling run. Don't record it on the Meetings tab. It still gets its row on the Runs tab. Still make the log and ask the user to share it.
 
 ## Questions for the first run
 
