@@ -2,6 +2,11 @@
 
 Newest first. One or two lines each, in words the person using the scheduler would understand.
 
+## 0.5.1
+Your answer now starts with the drafts you haven't sent yet, oldest first. The scheduler log says what each meeting is waiting on, records what became of every draft, and counts the work done for you: calendars checked, messages read, times offered, holds placed and nudges drafted. It has five new columns on the right, and nothing already in it changes. Once you send an offer, the times in it are held on your calendar at the next run without asking. Invites still wait for your yes.
+
+The advice on permissions has changed: set the scheduler's email and calendar tools to "Always allow" so that automatic runs don't stop to ask. Keep the tools that send mail blocked.
+
 ## 0.5.0
 Your scheduling record is now a plain spreadsheet called "Scheduler log", one row per meeting, instead of a dashboard page. The old "Scheduler scoreboard" page no longer changes, and you can delete it. You'll be asked to share the new sheet.
 

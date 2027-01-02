@@ -9,7 +9,7 @@ The scheduler works with whatever accounts the user has connected. Read the page
 - **Never use a tool that sends, forwards or trashes mail**, whatever it's called. Some "reply" tools send at once. If you can't tell that a tool only saves a draft, put the reply in the chat to copy.
 - **Assume that touching an event with guests emails them at once.** Create it without guests, check it, then add them.
 - **Availability tools** don't know the user's rules or this skill's holds. Use them to see colleagues' busy times, and let the script choose.
-- **Approval boxes.** Each calendar write may bring up its own. Warn the user once: one yes here can still mean a tap per event. Don't suggest "Always allow", because the tool that makes holds also sends invites.
+- **Approval boxes.** With the tools set as the setup check advises there are none. If a tool stops for approval, or a run with nobody there went without it, tell the user once which connection it was and to set its tools to **Always allow** (`setup.md`). The app no longer asks before an event is made or changed, so this skill's own rules are the only check: nothing on a calendar without the user's yes in the chat, apart from holds for times they've sent, and guests are added to an event only after a yes to that invite.
 
 ## More than one account
 
@@ -26,4 +26,4 @@ Use what the user set. Otherwise use what comes with the calendar the meeting go
 
 ## Settings that hold whatever this skill says
 
-A connector's own permissions sit outside this skill, so no update can change them. The setup check suggests that the user or their administrator sets every tool that sends mail to **Blocked**, including ones that reply or forward straight away, and creating, changing and deleting events to **Always ask**. Leave labels and drafts as they are.
+A connector's own permissions sit outside this skill, so no update can change them. The setup check suggests that the user or their administrator sets every tool this skill uses to **Always allow**, so that nothing stops to ask, least of all in a run with nobody there: reading mail and calendars, saving drafts, labels, creating, changing and deleting events, and the Claude Docs tools that keep the log. The one exception is every tool that sends mail, including ones that reply or forward straight away: those stay **Blocked**, because this skill never sends and the user sends every email.

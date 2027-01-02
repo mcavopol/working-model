@@ -11,7 +11,7 @@ Nothing is saved between runs, so work it out from evidence each time. Evidence 
 | Found | Do |
 |---|---|
 | Sent times match the holds | Carry on |
-| A sent time has no hold | Check it. Open: Ready, add the hold. Clash: the draft swaps it for a new time, and the chat names what it clashed with, since the guest already has it |
+| A sent time has no hold | Check it. Open: add the hold now, since sending was the user's yes (Holds, in SKILL.md), and say so. Clash: the draft swaps it for a new time, and the chat names what it clashed with, since the guest already has it |
 | A held time wasn't sent | The user dropped it. Ready: release it |
 | People were added or removed | The user's edit is the instruction. Use the sent list |
 
@@ -66,7 +66,7 @@ A round has failed when times were sent and no time works for every required per
 
 ## Draft waiting
 
-First read the draft as it is now. If the guest has written since, it's out of date: work the reply, and update that same draft. If its times are still good, don't write a second draft, just say it's still in Drafts and which day it's from. Some gone, too soon, or now needed by another thread: update that same draft now, and put the hold swap on the yes list. If the user changed the words, leave it alone and say what you'd change. If you can't tell whether it was sent, ask one question: "Did the reply to Dana go out?"
+First read the draft as it is now. If the guest has written since, it's out of date: work the reply, and update that same draft. If its times are still good, don't write a second draft, just say it's still in Drafts and which day it's from. Some gone, too soon, or now needed by another thread: update that same draft now, and put the hold swap on the yes list. If the user changed the words, leave it alone and say what you'd change. If you can't tell whether it was sent, ask one question: "Did the reply to Dana go out?" With nobody there to answer, record it as `unknown` and carry on.
 
 ## Nudges
 

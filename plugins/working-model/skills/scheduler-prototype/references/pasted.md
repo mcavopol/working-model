@@ -36,4 +36,4 @@ With no labels or holds, this is the only record. End every pasted run with it, 
 
 Then: "Keep using this chat and I'll remember these. In a new chat, paste this list first."
 
-On a bare run with no list in the chat, ask for it with any new replies and current free times, in one message. If a connection starts working partway, label each thread and offer the missing holds as one Ready item.
+On a bare run with no list in the chat, ask for it with any new replies and current free times, in one message. If a connection starts working partway, label each thread, hold the times the user has already sent (Holds, in SKILL.md) and offer the other missing holds as one Ready item.

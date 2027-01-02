@@ -8,20 +8,22 @@ The user has 20 seconds and may have five threads. They should know what one yes
 
 While the log isn't shared or declined, the ask to share it goes above all of this (`scoreboard.md`).
 
-1. **Headline**: how many drafts are waiting in the mailbox, what one yes covers, and any question that blocks a draft.
-2. **The list**, numbered, one or two lines each, in this order: Blocked, Drafts saved, More threads (from the audit, lettered), Needs your yes, Questions, Waiting. Leave out empty groups. A thread keeps one number wherever it appears. Name first, then what the draft does and what you assumed. If a calendar didn't load, name it beside the draft and ask the user to check the times against it before sending. Every time carries its zone.
+1. **Headline**: how many drafts are waiting in the mailbox and how many of those are from earlier runs, what one yes covers, and any question that blocks a draft.
+2. **The list**, numbered, one or two lines each, in this order: Blocked, Still to send (earlier drafts not yet sent, oldest first, with the day each was saved), Drafts saved, More threads (from the audit, lettered), Needs your yes, Questions, Waiting. Leave out empty groups. A thread keeps one number wherever it appears. Name first, then what the draft does and what you assumed. If a calendar didn't load, name it beside the draft and ask the user to check the times against it before sending. Every time carries its zone.
 3. **The ask**, one line.
 4. **Drafts** in full, numbered to match, only where there's new text. The chat copy is the only record of the original once the user edits and sends it.
 5. **Last lines**: calendars read and not read and when, and how earlier drafts went.
 
 No rule numbers, tool names or account of how you worked it out. A number stays with its thread for the whole chat. For one thread, use the same shape without numbers.
 
-> **3 drafts are in your Drafts, ready to send. One yes books Dana and holds the times in the drafts. Two more threads could use a hand.**
+> **3 drafts are in your Drafts, ready to send, one of them since Monday. One yes books Dana and holds the times in the drafts. Two more threads could use a hand.**
+>
+> **Still to send**
+> 3. **Sam Ortiz, Contoso.** Saved Monday and not sent yet. Its times are still open.
 >
 > **Drafts saved**
 > 1. **Priya Shah, Fabrikam.** New. Offers Thu Jan 7, 10:00 AM PT (12:00 PM CT) and Fri Jan 8, 11:00 AM PT (1:00 PM CT). Assumed 30 minutes.
 > 2. **Aoife Byrne, Tailspin.** Two rounds failed, so this asks about the week of January 18.
-> 3. **Sam Ortiz, Contoso.** Monday's draft is still there. Its times are open.
 >
 > **2 more threads could use a hand. Want me to jump in?**
 > A. **Carla Brandt, Fenwick.** Asked you for times on Monday and is still waiting. I'd offer two next week.
@@ -29,7 +31,7 @@ No rule numbers, tool names or account of how you worked it out. A number stays 
 >
 > **Needs your yes**
 > 4. **Dana Lee, Northwind.** Picked Thu Jan 7, 2:00 PM ET (1:00 PM CT). Send a 30-minute Teams invite, "Northwind and Northfield: pilot plan", to dana@northwind.example, and release 2 holds.
-> 1, 2. Hold the 4 times in those drafts. They aren't held until you say so.
+> 1, 2. Hold the 4 times in those drafts. They're held once you say so, or at my next run after you send the drafts.
 >
 > **Question**
 > 2. **Aoife.** I could also offer Fri Jan 8, 7:30 AM CT (1:30 PM Dublin), half an hour before your day starts. Add it?

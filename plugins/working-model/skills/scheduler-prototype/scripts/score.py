@@ -17,11 +17,19 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 COLUMNS = ["id", "type", "opened", "status", "booked", "rounds", "emails sent", "drafts", "as written", "light edit",
-           "rewritten", "clashes", "flagged", "updated", "version", "unsent draft code"]
-TYPES, STATUSES, YESNO = ("real", "test"), ("open", "booked", "dropped", "user took over"), ("yes", "no")
-TAB, END = "Meetings", "P"
-RESULTS = {"as_written": "as written", "light_edit": "light edit", "rewritten": "rewritten", "not_sent": None}
-MEETING_FIELDS = {"thread", "type", "opened", "status", "booked", "rounds", "emails_sent", "clashes_found", "flagged", "pasted", "sent", "result", "draft"}
+           "rewritten", "clashes", "flagged", "updated", "version", "unsent draft code",
+           "calendar checks", "messages read", "times offered", "holds placed", "nudges drafted"]
+OLD_COLUMNS = COLUMNS[:16]  # a log made before 0.5.1 stops at "unsent draft code". Its rows are kept as they are
+WAITING = ("draft waiting", "waiting on guest", "needs your yes", "open")
+TYPES, STATUSES, YESNO = ("real", "test"), WAITING + ("booked", "dropped", "user took over"), ("yes", "no")
+TAB, END = "Meetings", "U"
+RESULTS = {"as_written": "as written", "light_edit": "light edit", "rewritten": "rewritten", "not_sent": None, "still_waiting": None, "unknown": None}
+# What the scheduler did on a thread since the last record: input field, then its column. They add up.
+WORK = (("calendar_checks", "calendar checks"), ("holds_placed", "holds placed"), ("nudges_drafted", "nudges drafted"))
+TOTALS = (("rounds", "rounds"), ("emails_sent", "emails sent"), ("messages_read", "messages read"))  # running totals, replaced each time
+KEEPS = ("still_waiting", "unknown")  # the draft stays the waiting one
+MEETING_FIELDS = {"thread", "type", "opened", "status", "booked", "rounds", "emails_sent", "clashes_found", "flagged", "pasted", "sent",
+                  "result", "draft"} | {f for f, _ in WORK + TOTALS}
 TOP_FIELDS = {"sheet", "now", "zone", "meetings", "starting_count"}
 
 
@@ -102,19 +110,30 @@ def starting_line(n):
 
 
 def read(given):
-    """The connector's readCells answer for the tab, from A1. Row 1 is the starting count, row 2 the headings."""
+    """The connector's readCells answer for the tab, from A1 to column U. Row 1 is the starting count, row 2 the
+    headings. Answers the rows, whether the headings are the older, shorter set, and False if row 1 holds the old
+    "not counted yet" line."""
     if given == "new":
-        return []
+        return [], False, True
     if isinstance(given, list) and len(given) == 1:
         given = given[0]
     r = given.get("value", given) if isinstance(given, dict) else {}
-    if not re.match(r"A1(:|$)", r.get("range") or "A1"):
+    rows = {int(n): list(cells) for n, cells in (r.get("rows") or {}).items()}
+    head = [h for h in rows.get(2, []) if h not in (None, "")]
+    given_range = str(r.get("range") or "").split("!")[-1]
+    asked = re.match(r"A1(?::([A-Z]+)\d*)?$", given_range)
+    if given_range and not asked:
         raise Refused("sheet: read the tab from A1.")
-    rows = {int(n): cells for n, cells in (r.get("rows") or {}).items()}
-    if rows.get(2, [])[:len(COLUMNS)] != COLUMNS:
+    last = asked.group(1) if asked and asked.group(1) else None
+    need = END if head == COLUMNS else "P"  # a narrower read would drop the columns on the right
+    if last and (len(last), last) < (1, need):
+        raise Refused(f"sheet: read the Meetings tab as A1:{END}500, so the columns on the right aren't lost.")
+    if head not in (COLUMNS, OLD_COLUMNS) or rows.get(2, [])[:len(head)] != head:
         raise Refused("sheet: row 2 isn't the log's headings. Give the readCells answer for the Meetings tab from A1. "
                       "If a heading was changed or moved, ask the user before you put it back.")
-    return [(rows.get(n, []) + [None] * len(COLUMNS))[:len(COLUMNS)] for n in range(3, max(rows) + 1)]
+    first = (rows.get(1) or [None])[0]
+    counted = not (isinstance(first, str) and first.startswith("Starting count: not counted yet"))  # an old placeholder is cleared
+    return [(rows.get(n, []) + [None] * len(COLUMNS))[:len(COLUMNS)] for n in range(3, max(rows) + 1)], head == OLD_COLUMNS, counted
 
 
 def cmd_version(raw):
@@ -124,13 +143,12 @@ def cmd_version(raw):
 def cmd_new(raw):
     return {"status": "ok", "edits": [
         {"kind": "renameSheet", "sheet": "Sheet1", "name": TAB},
-        {"kind": "writeCells", "sheet": TAB, "topLeft": "A1", "rows": [[starting_line(None)]]},
         {"kind": "writeCells", "sheet": TAB, "topLeft": "A2", "rows": [COLUMNS]},
         {"kind": "formatCells", "sheet": TAB, "ranges": [f"A2:{END}2"], "format": {"fillColor": {"kind": "rgb", "hex": "#f3f3f3"}}},
         {"kind": "setCellTable", "sheet": TAB, "cellTable": {"columns": f"A:{END}", "headerRows": "2", "footerRows": None}},
         {"kind": "setColumnWidths", "sheet": TAB, "columns": f"A:{END}", "widthInPixels": 110},
         {"kind": "setColumnWidths", "sheet": TAB, "columns": "N:N", "widthInPixels": 170},
-        {"kind": "setColumnWidths", "sheet": TAB, "columns": f"{END}:{END}", "widthInPixels": 210},
+        {"kind": "setColumnWidths", "sheet": TAB, "columns": "P:P", "widthInPixels": 210},
         {"kind": "setSheetSettings", "sheet": TAB, "settings": {"lastFrozenRow": 2}}]}
 
 
@@ -141,13 +159,18 @@ def cmd_record(raw):
     except (KeyError, TypeError, ValueError, OSError):
         raise Refused("zone: give the user's time zone, such as America/Chicago.")
     now = (moment(raw["now"], "now") if raw.get("now") else datetime.now().astimezone()).astimezone(zone)
-    rows = read(raw.get("sheet"))
+    rows, old_headings, counted = read(raw.get("sheet"))
     col = {name: i for i, name in enumerate(COLUMNS)}
     where_is = {r[0]: i for i, r in enumerate(rows) if r[0]}
-    edits, drafts, seen = [], [], set()
+    edits, drafts, seen, tidy, refusals = [], [], set(), [], []
+    if old_headings:  # add the new headings to the right. Nothing already in the log moves
+        edits.append({"kind": "writeCells", "sheet": TAB, "topLeft": "A2", "rows": [COLUMNS]})
+        tidy = [{"kind": "formatCells", "sheet": TAB, "ranges": [f"A2:{END}2"], "format": {"fillColor": {"kind": "rgb", "hex": "#f3f3f3"}}},
+                {"kind": "setCellTable", "sheet": TAB, "cellTable": {"columns": f"A:{END}", "headerRows": "2", "footerRows": None}},
+                {"kind": "setColumnWidths", "sheet": TAB, "columns": f"Q:{END}", "widthInPixels": 110}]
     before = max(((when(x[col["updated"]]), x[col["version"]]) for x in rows if x[0]), default=("", None))[1]
 
-    for i, m in enumerate(raw.get("meetings") or []):
+    def one(i, m):
         at = f"meetings[{i}]"
         only(m, MEETING_FIELDS, at)
         thread = m.get("thread")
@@ -165,10 +188,15 @@ def cmd_record(raw):
             where_is[key] = len(rows)
             rows.append([key] + [None] * (len(COLUMNS) - 1))
             if m.get("pasted") is not True:  # blank means unknown, so what can be known starts at 0
-                for name in ("drafts", "as written", "light edit", "rewritten"):
+                for name in ("drafts", "as written", "light edit", "rewritten", "times offered") + tuple(c for _, c in WORK):  # noqa
                     rows[-1][col[name]] = 0
         n = where_is[key]
         row = rows[n]
+        if m.get("pasted") is not True:
+            # A blank means unknown and must never stay that way by accident, so a thread read from mail gives these.
+            missing = [f for f, name in TOTALS if f not in m and row[col[name]] in (None, "")] + [f for f, _ in WORK if f not in m]
+            if missing:
+                raise Refused(f"{at} needs {', '.join(missing)}. Give 0 where there was none.")
 
         def put(name, value):
             row[col[name]] = value
@@ -183,7 +211,7 @@ def cmd_record(raw):
         for field, name in (("opened", "opened"), ("booked", "booked")):
             if field in m:
                 put(name, past_date(m[field], now.date(), f"{at}: {field}"))
-        for field, name in (("rounds", "rounds"), ("emails_sent", "emails sent")):
+        for field, name in TOTALS:
             if field in m:
                 put(name, count(m[field], f"{at}: {field}"))
         if "clashes_found" in m:
@@ -191,9 +219,17 @@ def cmd_record(raw):
 
         if "flagged" in m:
             put("flagged", one_of(m["flagged"], YESNO, f"{at}: flagged"))
+        for field, name in WORK:
+            if field in m:
+                add(name, count(m[field], f"{at}: {field}"))
 
         # What became of the draft that was waiting comes first, then a new draft.
         waiting, said = row[col["unsent draft code"]], {}
+        if waiting and "sent" not in m and "result" not in m:
+            raise Refused(f"{at}: a draft was waiting on this thread. Look in sent mail and Drafts, then give sent, or result: "
+                          "still_waiting if it's still in Drafts, not_sent if it's gone and nothing went out, unknown if you can't see.")
+        if "sent" in m and m.get("result") in KEEPS:
+            raise Refused(f"{at}: give sent, or result: {m['result']}, not both.")
         if "sent" in m or "result" in m:
             if "result" in m:
                 result = one_of(m["result"], tuple(RESULTS), f"{at}: result")
@@ -203,27 +239,41 @@ def cmd_record(raw):
                 said["earlier"] = "no_draft_was_waiting"
             else:
                 if "result" not in m:
-                    old_wording, old_details = str(waiting).split("-")
+                    old_wording, _, old_details = str(waiting).partition("-")
                     result = "rewritten" if details != old_details else "as_written" if wording == old_wording else "light_edit"
-                if RESULTS[result]:
-                    add(RESULTS[result], 1)
-                put("unsent draft code", None)
-                waiting, said["earlier"] = None, result
+                said["earlier"] = result
+                if result not in KEEPS:  # it stays the waiting one, and a changed copy isn't a new draft
+                    if RESULTS[result]:
+                        add(RESULTS[result], 1)
+                    put("unsent draft code", None)
+                    waiting = None
         if "draft" in m:
             put("unsent draft code", draft_code(m["draft"], thread, f"{at}: draft"))
             if not waiting:  # a thread has one waiting draft at a time, so a changed one isn't counted again
                 add("drafts", 1)
+                add("times offered", len(m["draft"]["times"]))
         drafts.append(said)
         put("updated", {"dateTime": now.strftime("%Y-%m-%dT%H:%M:%S")})
         put("version", version())
         edits.append({"kind": "writeCells", "sheet": TAB, "topLeft": f"A{n + 3}", "rows": [row]})
 
+    for i, m in enumerate(raw.get("meetings") or []):
+        try:
+            one(i, m if isinstance(m, dict) else {})
+        except Refused as x:
+            refusals.append(str(x))
+    if refusals:
+        raise Refused(" ".join(refusals))
     if "starting_count" in raw:
         line = starting_line(count(raw["starting_count"], "starting_count", float))
         edits.append({"kind": "writeCells", "sheet": TAB, "topLeft": "A1", "rows": [[line]]})
-    if len(edits) > 60:
+    elif not counted:  # nobody is asked for a starting count any more, so the line that said it was missing goes
+        edits.append({"kind": "writeCells", "sheet": TAB, "topLeft": "A1", "rows": [[None]]})
+    if len(edits) > 66:
         raise Refused("Too many meetings for one update. Record 50 at a time.")
-    return {"status": "ok", "skill_was_updated": before not in (None, "", version()), "drafts": drafts, "edits": edits}
+    left = sum(1 for x in rows if x[0] and x[0] not in seen and x[col["status"]] in WAITING)
+    return {"status": "ok", "skill_was_updated": before not in (None, "", version()), "drafts": drafts,
+            "open_threads_not_in_this_record": left, "edits": edits, "then_edits": tidy}
 
 
 COMMANDS = {"version": cmd_version, "new": cmd_new, "record": cmd_record}

@@ -22,6 +22,6 @@ How many scheduling emails the user sent for each meeting booked in the last 30 
 1. Fix the two dates. Go through sent mail a few days at a time, because one search may be capped. Name any day you couldn't finish.
 2. Count each message that proposes, asks for, accepts, moves, confirms or chases a meeting time. Leave out automatic accept and decline notices.
 3. Count the meetings with at least one other person booked in those dates, by created date if you can see it. If not, count meetings held in those dates and say so. A series counts once.
-4. Give emails divided by meetings, for all meetings and for those with guests. Report totals only, never subjects or people. If the count covers the 30 days before the user's first run, record it as `"starting_count": 4.2` beside `sheet` and `zone`. It goes in the line above the table.
+4. Give emails divided by meetings, for all meetings and for those with guests. Report totals only, never subjects or people. If the count covers the 30 days before the user's first run, record it as `"starting_count": 4.2` beside `sheet` and `zone`. It goes in the line above the table. Only count it when the user asks: never suggest it or ask whether they'd like one.
 
 It's a minimum: scheduling by text, phone or other mailboxes isn't in it.
